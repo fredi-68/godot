@@ -98,6 +98,13 @@ class ShaderMaterial : public Material {
 
 	mutable HashMap<StringName, StringName> remap_cache;
 	mutable HashMap<StringName, Variant> param_cache;
+    /*
+    Used to defer property writes until the shader has been set.
+    This allows users to create custom materials that generate
+    the code in a script, without the need to dump the generated
+    code to the resource/scene file.
+    */
+    mutable HashMap<StringName, Variant> deferred_prop_cache;
 	mutable Mutex material_rid_mutex;
 
 protected:
