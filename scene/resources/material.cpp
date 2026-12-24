@@ -228,6 +228,18 @@ bool ShaderMaterial::_set(const StringName &p_name, const Variant &p_value) {
 #endif
 	}
 
+    // shader not valid yet, defer parameter changes
+    const StringName *sn = remap_cache.getptr(p_name);
+    if (sn) {
+        deferred_prop_cache[*sn] = p_value;
+    }
+    String s = p_name;
+    if (s.begins_with("shader_parameter/")) {
+        String param = s.replace_first("shader_parameter/", "");
+        remap_cache[s] = param;
+        deferred_prop_cache[param] = p_value;
+    }
+
 	return false;
 }
 
@@ -401,6 +413,11 @@ void ShaderMaterial::set_shader(const Ref<Shader> &p_shader) {
 		if (Engine::get_singleton()->is_editor_hint()) {
 			shader->connect_changed(callable_mp(this, &ShaderMaterial::_shader_changed));
 		}
+
+        // set deferred properties now
+        for (const auto& [key, value] : deferred_prop_cache) {
+            set_shader_parameter(key, value);
+        }
 	}
 
 	RID material_rid = _get_material();
